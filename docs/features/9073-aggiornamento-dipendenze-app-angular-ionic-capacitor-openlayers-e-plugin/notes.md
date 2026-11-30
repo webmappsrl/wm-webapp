@@ -31,8 +31,31 @@ Nessuno, per ora.
 
 ## Decisioni
 
-Nessuna, per ora.
+### 2026-11-30 — tsconfig: tolte le mappe su `node_modules` di Ionic e Swiper
+- **Decide:** agente
+- Il `tsconfig.json` mappava `@ionic/angular/*`, `@ionic/core/*` e `swiper/*` direttamente sulle
+  cartelle in `node_modules`. Ionic 9 e Swiper 14 risolvono i sottopercorsi con il campo `exports`
+  (`@ionic/angular/lazy` sta in `dist/lazy`), quindi quelle mappe puntavano a percorsi
+  inesistenti. Tolte, come nell'app, che non le ha mai avute; tolti anche `baseUrl` e
+  `downlevelIteration`, con `paths` relativi e gli alias `src/*` e `package.json`, e
+  `"strict": false` esplicito (TypeScript 6 lo accenderebbe).
+
+### 2026-11-30 — Listener da tastiera del popup POI con `Event`
+- **Decide:** agente
+- Angular 22 tipizza `$event` di `@HostListener('document:keydown.…', ['$event'])` come `Event`:
+  `handleArrowLeft`, `handleArrowRight`, `handleEscape` e `_isTypingOrAdjusting` ora accettano
+  `Event`, che è ciò che usano (`event.target`).
+- **Scartato:** cast a `KeyboardEvent`.
+
+### 2026-11-30 — Spec del popup POI con `setInput`
+- **Decide:** agente
+- Il componente è `OnPush`: con Angular 22 assegnare l'input direttamente
+  (`componentInstance.setPoi = …`) e poi `detectChanges()` non ridisegna il template. Gli spec
+  usano ora `fixture.componentRef.setInput('poi', …)`.
 
 ## Follow-up
 
-Nessuno, per ora.
+- **Violazioni del lint già presenti nel codice** (`ng lint` con la config flat): 2644 errori e 6
+  warning in 416 file. Le regole più violate: `@typescript-eslint/no-explicit-any` 1142,
+  `@angular-eslint/prefer-inject` 430, `@typescript-eslint/naming-convention` 317,
+  `@angular-eslint/prefer-standalone` 206, `@typescript-eslint/no-unused-vars` 193.

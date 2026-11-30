@@ -1,5 +1,5 @@
 import {DOCUMENT} from '@angular/common';
-import {Component, Inject, OnInit, ViewEncapsulation} from '@angular/core';
+import {Component, Inject, OnInit, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {Observable} from 'rxjs';
 import {filter, skip, switchMap, take} from 'rxjs/operators';
@@ -20,7 +20,7 @@ import {loadAuths} from '@wm-core/store/auth/auth.actions';
 import {leftPadding, padding} from '@map-core/store/map-core.actions';
 import {syncUgc} from '@wm-core/store/features/ugc/ugc.actions';
 import {WmInnerHtmlComponent} from '@wm-core/inner-html/inner-html.component';
-import {ModalController} from '@ionic/angular';
+import {ModalController} from '@ionic/angular/lazy';
 import {loadIcons} from '@wm-core/store/icons/icons.actions';
 
 @Component({
@@ -28,6 +28,7 @@ import {loadIcons} from '@wm-core/store/icons/icons.actions';
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit {

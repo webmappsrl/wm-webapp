@@ -2,32 +2,26 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
-    "downlevelIteration": true,
     "experimentalDecorators": true,
-    "moduleResolution": "node",
+    "strict": false,
+    "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
     "module": "es2020",
-    "lib": ["es2018", "dom"],
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "useDefineForClassFields": false,
     "paths": {
-      "@wm-core/*": ["src/app/shared/wm-core/projects/wm-core/src/*"],
-      "@map-core/*": ["src/app/shared/map-core/src/*"],
-      "@wm-types/*": ["src/app/shared/wm-types/src/*"],
-      "@ionic/core": ["node_modules/@ionic/core"],
-      "@ionic/core/*": ["node_modules/@ionic/core/*"],
-      "@ionic/angular": ["node_modules/@ionic/angular"],
-      "@ionic/angular/*": ["node_modules/@ionic/angular/*"],
-      "swiper": ["node_modules/swiper"],
-      "swiper/*": ["node_modules/swiper/*"]
+      "src/*": ["./src/*"],
+      "package.json": ["./package.json"],
+      "@wm-core/*": ["./src/app/shared/wm-core/projects/wm-core/src/*"],
+      "@map-core/*": ["./src/app/shared/map-core/src/*"],
+      "@wm-types/*": ["./src/app/shared/wm-types/src/*"]
     }
   },
   "angularCompilerOptions": {

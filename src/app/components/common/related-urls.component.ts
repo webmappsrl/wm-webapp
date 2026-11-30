@@ -4,12 +4,14 @@ import {Component, ChangeDetectionStrategy, Input} from '@angular/core';
   standalone: false,
   selector: 'webmapp-related-urls',
   template: `
-  <div *ngIf="relatedUrls !== null">
-    <ng-container *ngFor="let item of relatedUrls|keyvalue">
-      <a [href]="item.value" target="_blank" style="display:block">{{item.key}}</a>
-    </ng-container>
-  </div>
-`,
+  @if (relatedUrls !== null) {
+    <div>
+      @for (item of relatedUrls|keyvalue; track item) {
+        <a [href]="item.value" target="_blank" style="display:block">{{item.key}}</a>
+      }
+    </div>
+  }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RelatedUrlsComponent {

@@ -2,7 +2,7 @@ import {WmCoreModule} from 'src/app/shared/wm-core/projects/wm-core/src/wm-core.
 
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {IonicModule} from '@ionic/angular';
+import {IonicModule} from '@ionic/angular/lazy';
 import {MapPageRoutingModule} from './map-routing.module';
 import {NgModule} from '@angular/core';
 import {PipeModule} from 'src/app/pipes/pipe.module';

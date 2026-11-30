@@ -1,146 +1,129 @@
-<ng-container *ngIf="poiProperties!= null">
-  <ng-container *ngIf="isEditing$|async; else viewData">
-    <wm-form
-      [confPOIFORMS]="confPOIFORMS$|async"
-      [init]="poi?.properties?.form"
-      (formGroupEvt)="fg = $event"
-    ></wm-form>
-    <div class="edit-container">
-      <ion-button
-        [disabled]="!fg.dirty || !fg.valid"
-        (click)="updatePoi()"
-        >{{"save" | wmtrans}}</ion-button
+@if (poiProperties!= null) { @if (isEditing$|async) {
+<wm-form
+  [confPOIFORMS]="confPOIFORMS$|async"
+  [init]="$safeNavigationMigration(poi?.properties?.form)"
+  (formGroupEvt)="fg = $event"
+></wm-form>
+<div class="edit-container">
+  <ion-button
+    [disabled]="!fg.dirty || !fg.valid"
+    (click)="updatePoi()"
+    >{{"save" | wmtrans}}</ion-button
+  >
+  <ion-button (click)="cancelEditUgcPoi()">{{"cancel" | wmtrans}}</ion-button>
+</div>
+} @else {
+<div class="row">
+  <button class="webmapp-poi-popup-close" (click)="closeEVT.emit()">
+    <i class="icon-outline-close"></i>
+  </button>
+</div>
+<!-- Località, nome e navigazione fra POI correlati vivono ora in wm-poi-properties
+      (oc:8406): erano markup duplicato qui e nell'header del pannello di webmapp-app.
+      Il ramo UGC conserva il proprio titolo perché non passa dal componente condiviso —
+      lo split UGC è un ticket a parte. -->
+@if (poiProperties?.uuid) { @if (poiProperties.taxonomy && poiProperties.taxonomy.poi_types; as
+poiTypes) { @for (poiType of poiTypes; track poiType) { @if (poiType) {
+<div class="row category" [innerHTML]="poiType.name|wmtrans"></div>
+} } } @else { @if (poiProperties.taxonomy && poiProperties.taxonomy.poi_type; as poiType) {
+<div class="row category" [innerHTML]="poiType.name|wmtrans"></div>
+} }
+<div class="title">
+  <p class="webmapp-poi-popup-title">{{poiProperties.name|wmtrans}}</p>
+</div>
+}
+<ion-content>
+  @if (poiProperties?.uuid) {
+  <div class="row">
+    @if (poiProperties?.excerpt; as excerpt) {
+    <wm-inner-component-html [enableDismiss]="false" class="wm-excerpt" [html]="excerpt|wmtrans">
+    </wm-inner-component-html>
+    }
+  </div>
+  <wm-ugc-medias [showArrows]="true"></wm-ugc-medias>
+  @if (poiProperties?.taxonomy_where; as txnWhere) {
+  <wm-txn-where [taxonomyWheres]="txnWhere"></wm-txn-where>
+  }
+  <div class="webmapp-poi-popup-btns">
+    @if (poiProperties.address) {
+    <div class="webmapp-poi-popup-btn">
+      <i class="wm-icn icon-fill-pin"></i>
+      <a [href]="ugcMapsHref" target="_blank" rel="noopener noreferrer">
+        {{poiProperties.address}}
+      </a>
+    </div>
+    } @if (poiProperties.ele) {
+    <div class="webmapp-poi-popup-btn">
+      <i class="wm-icn icon-outline-plus"></i>
+      <p>
+        <a> {{poiProperties.ele}} {{'metri'|wmtrans}} </a>
+      </p>
+    </div>
+    } @if (poiProperties.contact_phone|toArray; as arrayOfPhones) { @for (cphone of arrayOfPhones;
+    track cphone) {
+    <div class="webmapp-poi-popup-btn webmapp-poi-popup-phone">
+      <i class="wm-icn icon-fill-phone"></i>
+      <p>
+        <a href="tel:{{cphone}}">
+          {{cphone}}
+        </a>
+      </p>
+    </div>
+    } } @if (poiProperties.contact_email) {
+    <div class="webmapp-poi-popup-btn webmapp-poi-popup-mail">
+      <i class="wm-icn icon-fill-mail"></i>
+      <a [href]="'mailto:' + poiProperties.contact_email">
+        {{poiProperties.contact_email}}
+      </a>
+    </div>
+    } @if (hasRelatedUrls) {
+    <div class="webmapp-poi-popup-btn webmapp-poi-popup-urls">
+      <i class="wm-icn icon-fill-globe"></i>
+      <webmapp-related-urls [relatedUrls]="poiProperties.related_url"></webmapp-related-urls>
+    </div>
+    } @if (poiProperties.osm_url; as osm) {
+    <div>
+      <ion-icon class="wm-icn icon-link" slot="start"></ion-icon>
+      <a
+        class="webmapp-track-download-urls-item-label"
+        [href]="osm"
+        target="_blank"
+        rel="noopener noreferrer"
       >
-      <ion-button (click)="cancelEditUgcPoi()">{{"cancel" | wmtrans}}</ion-button>
+        {{ "Vedi su OpenStreetMap" | wmtrans }}
+      </a>
     </div>
-  </ng-container>
-
-  <ng-template #viewData>
-    <div class="row">
-      <button class="webmapp-poi-popup-close" (click)="closeEVT.emit()">
-        <i class="icon-outline-close"></i>
-      </button>
-    </div>
-    <!-- Località, nome e navigazione fra POI correlati vivono ora in wm-poi-properties
-         (oc:8406): erano markup duplicato qui e nell'header del pannello di webmapp-app.
-         Il ramo UGC conserva il proprio titolo perché non passa dal componente condiviso —
-         lo split UGC è un ticket a parte. -->
-    <ng-container *ngIf="poiProperties?.uuid">
-      <ng-container
-        *ngIf="poiProperties.taxonomy && poiProperties.taxonomy.poi_types as poiTypes;else poiType"
-        ><ng-container *ngFor="let poiType of poiTypes">
-          <div class="row category" *ngIf="poiType" [innerHTML]="poiType.name|wmtrans"></div>
-        </ng-container>
-      </ng-container>
-      <ng-template #poiType>
-        <div
-          class="row category"
-          *ngIf="poiProperties.taxonomy && poiProperties.taxonomy.poi_type as poiType"
-          [innerHTML]="poiType.name|wmtrans"
-        ></div>
-      </ng-template>
-      <div class="title">
-        <p class="webmapp-poi-popup-title">{{poiProperties.name|wmtrans}}</p>
-      </div>
-    </ng-container>
-    <ion-content>
-      <ng-container *ngIf="poiProperties?.uuid; else ecBody">
-        <div class="row">
-          <wm-inner-component-html
-            [enableDismiss]="false"
-            class="wm-excerpt"
-            *ngIf="poiProperties?.excerpt as excerpt"
-            [html]="excerpt|wmtrans"
-          >
-          </wm-inner-component-html>
-        </div>
-        <wm-ugc-medias [showArrows]="true"></wm-ugc-medias>
-        <wm-txn-where
-          *ngIf="poiProperties?.taxonomy_where as txnWhere"
-          [taxonomyWheres]="txnWhere"
-        ></wm-txn-where>
-
-        <div class="webmapp-poi-popup-btns">
-          <div class="webmapp-poi-popup-btn" *ngIf="poiProperties.address">
-            <i class="wm-icn icon-fill-pin"></i>
-            <a [href]="ugcMapsHref" target="_blank" rel="noopener noreferrer">
-              {{poiProperties.address}}
-            </a>
-          </div>
-          <div class="webmapp-poi-popup-btn" *ngIf="poiProperties.ele">
-            <i class="wm-icn icon-outline-plus"></i>
-            <p>
-              <a> {{poiProperties.ele}} {{'metri'|wmtrans}} </a>
-            </p>
-          </div>
-          <ng-container *ngIf="poiProperties.contact_phone|toArray as arrayOfPhones">
-            <div
-              class="webmapp-poi-popup-btn webmapp-poi-popup-phone"
-              *ngFor="let cphone of arrayOfPhones"
-            >
-              <i class="wm-icn icon-fill-phone"></i>
-              <p>
-                <a href="tel:{{cphone}}">
-                  {{cphone}}
-                </a>
-              </p>
-            </div>
-          </ng-container>
-          <div
-            class="webmapp-poi-popup-btn webmapp-poi-popup-mail"
-            *ngIf="poiProperties.contact_email"
-          >
-            <i class="wm-icn icon-fill-mail"></i>
-            <a [href]="'mailto:' + poiProperties.contact_email">
-              {{poiProperties.contact_email}}
-            </a>
-          </div>
-          <div class="webmapp-poi-popup-btn webmapp-poi-popup-urls" *ngIf="hasRelatedUrls">
-            <i class="wm-icn icon-fill-globe"></i>
-            <webmapp-related-urls [relatedUrls]="poiProperties.related_url"></webmapp-related-urls>
-          </div>
-          <div *ngIf="poiProperties.osm_url as osm">
-            <ion-icon class="wm-icn icon-link" slot="start"></ion-icon>
-            <a
-              class="webmapp-track-download-urls-item-label"
-              [href]="osm"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ "Vedi su OpenStreetMap" | wmtrans }}
-            </a>
-          </div>
-        </div>
-
-        <ng-container *ngIf="poiProperties?.audio">
-          <div class="webmapp-title">{{'Descrizione Audio'|wmtrans}}</div>
-          <webmapp-track-audio [audio]="poiProperties?.audio"></webmapp-track-audio>
-        </ng-container>
-        <div *ngIf="poiProperties?.form">
-          <wm-form
-            class="readonly-form"
-            [disabled]="true"
-            [confPOIFORMS]="confPOIFORMS$|async"
-            [init]="poi?.properties?.form"
-          ></wm-form>
-        </div>
-        <div class="edit-container">
-          <ion-button class="edit" (click)="editUgcPoi()"> {{"edit" |wmtrans}}</ion-button>
-          <ion-button color="danger" (click)="deleteUgcPoi()"> {{"delete" | wmtrans}}</ion-button>
-        </div>
-      </ng-container>
-
-      <ng-template #ecBody>
-        <wm-poi-properties></wm-poi-properties>
-        <div class="edit-container">
-          <!-- Etichetta generica, non "modifica geohub": il nome del backend non deve finire a
-               schermo. L'host però è fisso, `geohub.webmapp.it` per ogni shard — vedi
-               `geohubEditUrl` — e il commento di prima lasciava intendere il contrario. -->
-          <ion-button class="edit" *ngIf="enableEditingInline$|async" (click)="openGeohub()">
-            {{"edit" | wmtrans}}</ion-button
-          >
-        </div>
-      </ng-template>
-    </ion-content>
-  </ng-template>
-</ng-container>
+    }
+  </div>
+  @if (poiProperties?.audio) {
+  <div class="webmapp-title">{{'Descrizione Audio'|wmtrans}}</div>
+  <webmapp-track-audio
+    [audio]="$safeNavigationMigration(poiProperties?.audio)"
+  ></webmapp-track-audio>
+  } @if (poiProperties?.form) {
+  <div>
+    <wm-form
+      class="readonly-form"
+      [disabled]="true"
+      [confPOIFORMS]="confPOIFORMS$|async"
+      [init]="$safeNavigationMigration(poi?.properties?.form)"
+    ></wm-form>
+  </div>
+  }
+  <div class="edit-container">
+    <ion-button class="edit" (click)="editUgcPoi()"> {{"edit" |wmtrans}}</ion-button>
+    <ion-button color="danger" (click)="deleteUgcPoi()"> {{"delete" | wmtrans}}</ion-button>
+  </div>
+  } @else {
+  <wm-poi-properties></wm-poi-properties>
+  <div class="edit-container">
+    <!-- Etichetta generica, non "modifica geohub": il nome del backend non deve finire a
+            schermo. L'host però è fisso, `geohub.webmapp.it` per ogni shard — vedi
+            `geohubEditUrl` — e il commento di prima lasciava intendere il contrario. -->
+    @if (enableEditingInline$|async) {
+    <ion-button class="edit" (click)="openGeohub()"> {{"edit" | wmtrans}}</ion-button>
+    }
+  </div>
+  }
+</ion-content>
+} }

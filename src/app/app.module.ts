@@ -7,7 +7,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import {Injectable, LOCALE_ID, NgModule} from '@angular/core';
-import {IonicModule, IonicRouteStrategy} from '@ionic/angular';
+import {IonicModule, IonicRouteStrategy} from '@ionic/angular/lazy';
 
 import {registerLocaleData} from '@angular/common';
 import localeIt from '@angular/common/locales/it';

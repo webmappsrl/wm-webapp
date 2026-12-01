@@ -27,7 +27,18 @@ Nessuna, per ora.
 
 ## Bug trovati
 
-Nessuno, per ora.
+### 2026-12-01 — Gli E2E in CI non partono più
+Su `develop` il job «E2E tests (Cypress)» di `test.yml` fallisce prima di lanciare un test, con
+`Socket closed before the connection was established` (run del 2026-11-26):
+`cypress-io/github-action@v6` gira su Node 20, che GitHub ora forza su Node 24. Passato a `@v7`,
+che dichiara `node24`. Nella stessa run fallisce anche il job dei test unitari di wm-core, che è il
+problema di compilazione risolto in wm-core da questo ticket.
+
+### 2026-12-01 — Spec Cypress e TypeScript 6, `Cypress.env()` rimosso in Cypress 16
+Come nell'app (vedi le [note dell'app](https://github.com/webmappsrl/webmapp-app/blob/develop/docs/features/9073-aggiornamento-dipendenze-app-angular-ionic-capacitor-openlayers-e-plugin/notes.md)):
+aggiunto `"rootDir": "./"` nel `tsconfig.json`, che TypeScript 6 chiede quando c'è `outDir`, e
+`e2eLogin` legge le credenziali con `cy.env()`. In locale: 10 spec su 10 verdi, 20 test passati e
+47 in `describe.skip` da prima di questo ticket.
 
 ## Decisioni
 
@@ -59,3 +70,5 @@ Nessuno, per ora.
   warning in 416 file. Le regole più violate: `@typescript-eslint/no-explicit-any` 1142,
   `@angular-eslint/prefer-inject` 430, `@typescript-eslint/naming-convention` 317,
   `@angular-eslint/prefer-standalone` 206, `@typescript-eslint/no-unused-vars` 193.
+- **E2E disattivati da prima di questo ticket**: 47 test su 67 sono in `describe.skip` con il TODO
+  «migra a fixture + `cy.intercept()` per CI».

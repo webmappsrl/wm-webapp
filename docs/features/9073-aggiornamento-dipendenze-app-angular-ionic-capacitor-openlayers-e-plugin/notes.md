@@ -21,6 +21,30 @@ Il piano e le decisioni comuni stanno nel repo dell'app,
   > con le regole del team e le config consigliate di `angular-eslint`; le violazioni già presenti
   > nel codice si contano in `notes.md` dell'app e restano un follow-up.
 
+### 2026-12-01 — I test passano, il lint riparte
+- **Requisito:** [R3](overview.md#r3)
+- **Effetto:** modificato
+- **Decide:** dev (la stessa decisione di [R5](overview.md#r5), applicata a [R3](overview.md#r3) dalla review finale)
+- **Perché:** [R3](overview.md#r3) chiedeva ancora che il lint passi, mentre per
+  [R5](overview.md#r5) il dev ha deciso che il lint
+  riparte e che le violazioni già presenti restano un follow-up: le due cose non stavano insieme.
+- **Scartato:** correggere qui tutte le violazioni già presenti nel codice.
+- **Testo nuovo:**
+  > I test di `test.yml` passano, in locale e nella CI; il lint riparte come dice
+  > [R5](overview.md#r5).
+
+### 2026-12-01 — Le violazioni del lint si contano in queste note
+- **Requisito:** [R5](overview.md#r5)
+- **Effetto:** modificato
+- **Decide:** agente, dalla review finale
+- **Perché:** il testo nuovo di [R5](overview.md#r5) rimandava al conteggio nelle note dell'app, che contano solo le
+  violazioni dell'app; quelle della webapp stanno in queste note.
+- **Testo nuovo:**
+  > Nessun `tsconfig` della webapp usa opzioni che TypeScript 6 depreca, e nessuno le silenzia con
+  > `ignoreDeprecations`; il lint riparte con ESLint 10 e la configurazione in `eslint.config.js`,
+  > con le regole del team e le config consigliate di `angular-eslint`; le violazioni già presenti
+  > nel codice si contano in `notes.md` di questo repo e restano un follow-up.
+
 ## Divergenze dal piano, task per task
 
 Nessuna, per ora.
@@ -67,8 +91,15 @@ aggiunto `"rootDir": "./"` nel `tsconfig.json`, che TypeScript 6 chiede quando c
 ## Follow-up
 
 - **Violazioni del lint già presenti nel codice** (`ng lint` con la config flat): 2644 errori e 6
-  warning in 416 file. Le regole più violate: `@typescript-eslint/no-explicit-any` 1142,
+  warning in 416 file; con i submodule esclusi dal lint (review finale, 2026-12-01) restano 103
+  errori e 1 warning. La regola dei selettori chiede ancora il prefisso `webmapp`, mentre la
+  convenzione vuole `wm-` per i nuovi: va decisa insieme alla pulizia. Le regole più violate: `@typescript-eslint/no-explicit-any` 1142,
   `@angular-eslint/prefer-inject` 430, `@typescript-eslint/naming-convention` 317,
   `@angular-eslint/prefer-standalone` 206, `@typescript-eslint/no-unused-vars` 193.
 - **E2E disattivati da prima di questo ticket**: 47 test su 67 sono in `describe.skip` con il TODO
   «migra a fixture + `cy.intercept()` per CI».
+- Le mappe `@ionic/*` e `swiper` verso i `node_modules` dell'host, tolte dal `tsconfig.json`,
+  servivano a evitare due copie di Angular e Ionic quando c'è un `node_modules` dentro wm-core
+  (oc:7989): con un `npm install` fatto dentro il submodule la build può trovarne due. Vanno
+  ripristinate con percorsi `./node_modules/...`, oppure tolto il `node_modules` dal submodule
+  prima di buildare.

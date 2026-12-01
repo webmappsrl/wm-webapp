@@ -62,9 +62,9 @@ Gli spec dei submodule **non girano da qui**: ognuno ha il proprio setup nel pro
   transizione è più indietro che nei submodule — i componenti storici del repo sono
   `webmapp-poi-popup`, `webmapp-layer-box`, `webmapp-search-box` — ma i nuovi seguono `wm-`, e un
   selettore che deve combaciare con un componente di `wm-core` usa il nome che ha lì.
-  Attenzione: `.eslintrc.json` dichiara ancora `prefix: "webmapp"` come `error`, ma è configurazione
-  morta — `ng lint` non parte, perché estende `plugin:@angular-eslint/ng-cli-compat`, che non esiste
-  più nella versione installata di `@angular-eslint`.
+  Attenzione: `eslint.config.js` riporta dalla vecchia configurazione `prefix: 'webmapp'` come
+  `error`, quindi un selettore `wm-` nuovo risulta un errore di lint. Va allineato insieme alla
+  pulizia delle violazioni del lint (oc:9073, follow-up).
 - **Documentazione, commenti e messaggi di commit sono in italiano**, i termini tecnici in inglese.
 
 ## Conoscenza

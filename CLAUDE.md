@@ -10,7 +10,8 @@ Qui vivono app shell, environment, routing, configurazioni di build e deploy. Il
 condiviso — componenti, store, mappa, tipi — vive nei submodule, che hanno ciascuno il proprio
 `CLAUDE.md`, la conoscenza per argomento in `docs/knowledge/` e le trappole in `.claude/rules/`.
 
-Stack: Angular 20, Ionic 8, NgRx, Karma + Jasmine per gli unit test, Cypress per gli E2E.
+Stack: Angular 22, Ionic 9, NgRx 22, OpenLayers 10, TypeScript 6.0, Node 22 dalla 22.22.3 (o 24
+dalla 24.15), come chiede Angular 22; Karma + Jasmine per gli unit test, Cypress 16 per gli E2E.
 Ordine di dipendenza: `wm-types` → `wm-core` → `wm-webapp`.
 
 ## Regole del repo
@@ -49,6 +50,10 @@ Gli spec dei submodule **non girano da qui**: ognuno ha il proprio setup nel pro
 - **`docs/` ha tre destinazioni**: `features/` è il cantiere di un lavoro (com'è andato,
   immutabile), `knowledge/` la conoscenza per argomento (perché funziona così), `howto/` le
   procedure. Le trappole non stanno in nessuna delle tre: stanno in `.claude/rules/`.
+- **Gli import di Ionic per moduli e servizi vengono da `@ionic/angular/lazy`**: il perché sta nel
+  `CLAUDE.md` di wm-core (oc:9073).
+- **`"strict": false` resta dichiarato in `tsconfig.json`**: TypeScript 6 lo accende di default, e
+  toglierlo fa comparire gli errori di null check (oc:9073).
 - **Gli identificatori sono in inglese**, anche quando il testo che mostrano è in italiano:
   `hasContacts$`, non `hasInformazioni$`; `.wm-poi-properties-contacts`, non
   `.wm-poi-informazioni`. Vale per classi CSS, variabili CSS, membri e variabili TypeScript. La
@@ -57,9 +62,9 @@ Gli spec dei submodule **non girano da qui**: ognuno ha il proprio setup nel pro
   transizione è più indietro che nei submodule — i componenti storici del repo sono
   `webmapp-poi-popup`, `webmapp-layer-box`, `webmapp-search-box` — ma i nuovi seguono `wm-`, e un
   selettore che deve combaciare con un componente di `wm-core` usa il nome che ha lì.
-  Attenzione: `.eslintrc.json` dichiara ancora `prefix: "webmapp"` come `error`, ma è configurazione
-  morta — `ng lint` non parte, perché estende `plugin:@angular-eslint/ng-cli-compat`, che non esiste
-  più nella versione installata di `@angular-eslint`.
+  Attenzione: `eslint.config.js` riporta dalla vecchia configurazione `prefix: 'webmapp'` come
+  `error`, quindi un selettore `wm-` nuovo risulta un errore di lint. Va allineato insieme alla
+  pulizia delle violazioni del lint (oc:9073, follow-up).
 - **Documentazione, commenti e messaggi di commit sono in italiano**, i termini tecnici in inglese.
 
 ## Conoscenza

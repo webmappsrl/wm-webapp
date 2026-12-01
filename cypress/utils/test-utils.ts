@@ -16,19 +16,26 @@ export function clearTestState(): void {
 
 /**
  * Logs into the application.
+ * Le credenziali mancanti si leggono da `cypress.env.json` con `cy.env()`: Cypress 16 ha
+ * rimosso `Cypress.env()`.
  * @param email - User's email address.
  * @param password - User's password.
  */
-export function e2eLogin(
-  email: string = Cypress.env('email'),
-  password: string = Cypress.env('password'),
-): Cypress.Chainable {
+export function e2eLogin(email?: string, password?: string): Cypress.Chainable {
   const apiLogin = `${environment.shards.geohub.origin}/api/auth/login`;
   cy.intercept('POST', apiLogin).as('loginRequest');
   cy.get('.wm-profile-button').click();
   cy.get('.wm-profile-logged-out-login-button').click();
-  cy.get('ion-input[formcontrolname="email"] input').should('have.focus').clear().type(email);
-  cy.get('ion-input[formcontrolname="password"] input').focus().clear().type(password);
+  cy.env<{email: string; password: string}>(['email', 'password'], {log: false}).then(env => {
+    cy.get('ion-input[formcontrolname="email"] input')
+      .should('have.focus')
+      .clear()
+      .type(email ?? env.email);
+    cy.get('ion-input[formcontrolname="password"] input')
+      .focus()
+      .clear()
+      .type(password ?? env.password, {log: false});
+  });
   cy.get('.wm-login-submit-button').click();
   return cy.wait('@loginRequest').its('response.body');
 }

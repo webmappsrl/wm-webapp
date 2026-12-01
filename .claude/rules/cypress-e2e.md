@@ -34,5 +34,8 @@ che quei test esercitano:
   `cypress/e2e/filters/filters-track-pois.cy.ts`; gli altri sono marcati `describe.skip`. Se ne scrivi uno nuovo che dipende da API vive o da credenziali, non aggiungerlo al
   workflow — fallirebbe per motivi che non riguardano il codice.
 
+- **`Cypress.env()` non esiste più da Cypress 16**: le credenziali di `cypress.env.json` si leggono
+  con `cy.env(['email', 'password'])`, che è asincrono (oc:9073).
+
 - **Il percorso non è lo stesso nei due prodotti**: qui è `cypress/e2e/`, nell'app (`webmapp-app`)
   è `core/cypress/e2e/`. Un percorso copiato dall'altro repo non risolve.

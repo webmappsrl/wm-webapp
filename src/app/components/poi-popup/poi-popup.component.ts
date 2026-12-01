@@ -12,7 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import {UntypedFormGroup} from '@angular/forms';
-import {AlertController} from '@ionic/angular';
+import {AlertController} from '@ionic/angular/lazy';
 import {MemoizedSelector, Store} from '@ngrx/store';
 import {LangService} from '@wm-core/localization/lang.service';
 import {confPOIFORMS, confShowEditingInline} from '@wm-core/store/conf/conf.selector';
@@ -141,7 +141,7 @@ export class PoiPopupComponent {
   }
 
   @HostListener('document:keydown.ArrowLeft', ['$event'])
-  handleArrowLeft(event: KeyboardEvent): void {
+  handleArrowLeft(event: Event): void {
     if (this._isTypingOrAdjusting(event)) {
       return;
     }
@@ -149,7 +149,7 @@ export class PoiPopupComponent {
   }
 
   @HostListener('document:keydown.ArrowRight', ['$event'])
-  handleArrowRight(event: KeyboardEvent): void {
+  handleArrowRight(event: Event): void {
     if (this._isTypingOrAdjusting(event)) {
       return;
     }
@@ -191,7 +191,7 @@ export class PoiPopupComponent {
    * di un UGC aperto, Escape chiudeva anche il popup sotto — buttando via il form — e con un
    * popover aperto le frecce cambiavano il POI dietro.
    */
-  private _isTypingOrAdjusting(event: KeyboardEvent): boolean {
+  private _isTypingOrAdjusting(event: Event): boolean {
     if (document.querySelector('ion-modal, ion-alert, ion-popover') != null) {
       return true;
     }
@@ -234,7 +234,7 @@ export class PoiPopupComponent {
   }
 
   @HostListener('document:keydown.Escape', ['$event'])
-  handleEscape(event: KeyboardEvent): void {
+  handleEscape(event: Event): void {
     // Stessa guardia delle frecce: `Escape` dentro un campo di testo annulla l'input, non deve
     // chiudere il dettaglio — e sul ramo UGC chiuderlo mentre si compila il form butterebbe via
     // le modifiche.

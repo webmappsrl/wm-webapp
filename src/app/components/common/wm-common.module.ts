@@ -1,6 +1,6 @@
 import {CommonModule} from '@angular/common';
 import {ImageModalComponent} from './image-modal/image-modal.component';
-import {IonicModule} from '@ionic/angular';
+import {IonicModule} from '@ionic/angular/lazy';
 import {LayerBoxComponent} from './layer-box/layer-box.component';
 import {NgModule} from '@angular/core';
 import {PipeModule} from 'src/app/pipes/pipe.module';

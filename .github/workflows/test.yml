@@ -136,7 +136,7 @@ jobs:
         uses: browser-actions/setup-chrome@v1
 
       - name: Run Cypress E2E
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@v7
         with:
           browser: chrome
           headed: false

@@ -1,7 +1,13 @@
-import {Component, CUSTOM_ELEMENTS_SCHEMA, Pipe, PipeTransform} from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  Pipe,
+  PipeTransform,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
-import {AlertController} from '@ionic/angular';
+import {AlertController} from '@ionic/angular/lazy';
 import {provideMockStore} from '@ngrx/store/testing';
 import {LangService} from '@wm-core/localization/lang.service';
 import {UrlHandlerService} from '@wm-core/services/url-handler.service';
@@ -14,10 +20,20 @@ import {PoiPopupComponent} from './poi-popup.component';
  * vacuo. `WmCoreModule` non viene importato, così si evita l'`NG0201` su `APP_TRANSLATION`
  * documentato nel CLAUDE.md di wm-core per gli spec di componenti.
  */
-@Component({standalone: false, selector: 'wm-poi-properties', template: ''})
+@Component({
+  standalone: false,
+  selector: 'wm-poi-properties',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '',
+})
 class PoiPropertiesStubComponent {}
 
-@Component({standalone: false, selector: 'wm-ugc-medias', template: ''})
+@Component({
+  standalone: false,
+  selector: 'wm-ugc-medias',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '',
+})
 class UgcMediasStubComponent {}
 
 @Pipe({standalone: false, name: 'wmtrans'})
@@ -81,7 +97,7 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
   });
 
   it('monta wm-poi-properties per un POI EC', () => {
-    fixture.componentInstance.setPoi = EC_POI;
+    fixture.componentRef.setInput('poi', EC_POI);
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.directive(PoiPropertiesStubComponent)))
@@ -90,7 +106,7 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
   });
 
   it('non monta wm-poi-properties per un POI UGC', () => {
-    fixture.componentInstance.setPoi = UGC_POI;
+    fixture.componentRef.setInput('poi', UGC_POI);
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.directive(PoiPropertiesStubComponent)))
@@ -103,10 +119,10 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
   // OpenStreetMap. Sono spariti una volta nello split EC/UGC e li ha trovati una review esterna.
   describe('il ramo UGC conserva quello che aveva su develop', () => {
     it('deriva address dai campi addr_*', () => {
-      fixture.componentInstance.setPoi = {
+      fixture.componentRef.setInput('poi', {
         ...UGC_POI,
         properties: {...UGC_POI.properties, addr_locality: 'Pisa', addr_street: 'Via Roma 1'},
-      };
+      });
 
       expect(fixture.componentInstance.poiProperties.address).toBe('Pisa, Via Roma 1');
       expect(fixture.componentInstance.ugcMapsHref).toContain('Pisa');
@@ -119,7 +135,7 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
         ...UGC_POI,
         properties: {...UGC_POI.properties, addr_locality: 'Pisa', addr_street: 'Via Roma 1'},
       };
-      fixture.componentInstance.setPoi = poi;
+      fixture.componentRef.setInput('poi', poi);
       fixture.componentInstance.fg = {valid: true, value: {title: 'Nuovo nome'}} as any;
 
       fixture.componentInstance.updatePoi();
@@ -128,10 +144,10 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
     });
 
     it('mostra la quota', () => {
-      fixture.componentInstance.setPoi = {
+      fixture.componentRef.setInput('poi', {
         ...UGC_POI,
         properties: {...UGC_POI.properties, ele: 1029},
-      };
+      });
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent)
@@ -140,10 +156,10 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
     });
 
     it('mostra il link OpenStreetMap, in una scheda nuova', () => {
-      fixture.componentInstance.setPoi = {
+      fixture.componentRef.setInput('poi', {
         ...UGC_POI,
         properties: {...UGC_POI.properties, osm_url: 'https://www.openstreetmap.org/node/42'},
-      };
+      });
       fixture.detectChanges();
 
       const link = fixture.nativeElement.querySelector('a[href*="openstreetmap"]');
@@ -154,9 +170,9 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
 
   describe('le frecce non rubano i tasti a chi scrive', () => {
     const premi = (tasto: string, target: any) =>
-      fixture.componentInstance[tasto === 'ArrowRight' ? 'handleArrowRight' : 'handleArrowLeft'](
-        {target} as any,
-      );
+      fixture.componentInstance[tasto === 'ArrowRight' ? 'handleArrowRight' : 'handleArrowLeft']({
+        target,
+      } as any);
 
     it('ignora il tasto se arriva da un campo di testo', () => {
       const naviga = spyOn<any>(fixture.componentInstance, '_goToRelatedPoi');
@@ -173,7 +189,9 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
     it('Escape non chiude il dettaglio mentre si scrive', () => {
       const chiude = spyOn(fixture.componentInstance.closeEVT, 'emit');
       fixture.componentInstance.handleEscape({target: document.createElement('input')} as any);
-      expect(chiude).withContext('chiuderebbe buttando via il form in compilazione').not.toHaveBeenCalled();
+      expect(chiude)
+        .withContext('chiuderebbe buttando via il form in compilazione')
+        .not.toHaveBeenCalled();
 
       fixture.componentInstance.handleEscape({target: document.createElement('div')} as any);
       expect(chiude).toHaveBeenCalledTimes(1);
@@ -246,7 +264,7 @@ describe('PoiPopupComponent — instradamento EC/UGC', () => {
   });
 
   it('monta wm-ugc-medias per un POI UGC', () => {
-    fixture.componentInstance.setPoi = UGC_POI;
+    fixture.componentRef.setInput('poi', UGC_POI);
     fixture.detectChanges();
 
     expect(fixture.debugElement.query(By.directive(UgcMediasStubComponent)))

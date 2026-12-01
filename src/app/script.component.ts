@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {Observable} from 'rxjs';
 import {filter, take} from 'rxjs/operators';
@@ -6,6 +6,7 @@ import {confWEBAPP} from '@wm-core/store/conf/conf.selector';
 @Component({
   selector: 'wm-script',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: ``,
 })
 export class ScriptComponent {

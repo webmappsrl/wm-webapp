@@ -8,7 +8,9 @@ const angular = require('angular-eslint');
 
 module.exports = tseslint.config(
   {
-    ignores: ['projects/**/*', '**/*.html'],
+    // I submodule hanno convenzioni proprie (wm-types senza prefisso `I`, selettori `wm-`): le
+    // regole di questo prodotto li segnalerebbero nella direzione sbagliata (oc:9073).
+    ignores: ['projects/**/*', '**/*.html', 'src/app/shared/**/*'],
   },
   {
     files: ['**/*.ts'],

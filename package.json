@@ -100,7 +100,7 @@
     "@types/color": "^4.2.1",
     "@types/elasticsearch": "^5.0.40",
     "@types/geojson": "^7946.0.16",
-    "@types/jasmine": "^7.0.0",
+    "@types/jasmine": "^6.0.0",
     "@types/jasminewd2": "~2.0.3",
     "@types/node": "^22.20.7",
     "@typescript-eslint/eslint-plugin": "^8.74.0",

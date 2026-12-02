@@ -10,17 +10,7 @@
 <div class="details-container" [class.details-container-visible]="(showMenu$|async)">
   @if (wmHomeEnable$|async) { @if ((ecTrack$|async); as ecTrack;) {
   <wm-track-properties (dismiss)="updateEcTrack()" class="wm-track-properties">
-    @if ((confOPTIONS$|async); as opt) { @if (opt.print_track_enable != null &&
-    opt.print_track_enable === true) {
-    <ion-item
-      [href]="'https://geohub.webmapp.it/track/pdf/'+ecTrack.properties.id+'/?app_id='+(geohubId$|async)"
-      class="webmapp-track-download-urls-item"
-      target="_blank"
-    >
-      <ion-icon class="wm-icn icon-link" slot="start"></ion-icon>
-      <ion-label class="webmapp-track-download-urls-item-label"> {{"apri pdf"|wmtrans}} </ion-label>
-    </ion-item>
-    } } @if (enableEditingInline$|async) {
+    @if (enableEditingInline$|async) {
     <ion-button class="wm-edit-button" expand="block" (click)="openGeohub()" bottom>
       {{'edit'|wmtrans}}
     </ion-button>

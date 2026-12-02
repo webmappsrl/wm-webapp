@@ -36,6 +36,11 @@
                 "output": "map-core/assets"
               },
               {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "maplibre"
+              },
+              {
                 "glob": "**/*.css",
                 "input": "src/app/shared/wm-core/projects/wm-core/src/assets/theme",
                 "output": "theme"

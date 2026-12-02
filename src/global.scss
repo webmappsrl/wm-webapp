@@ -30,6 +30,11 @@
 @import './assets/icons/webmapp-icons/style.css';
 @import '~ol-ext/dist/ol-ext.min.css';
 
+/* Noto Sans locale per i nomi della mappa vettoriale (oc:9085): 400, 400 corsivo, 700, come i text-font dello style di wm-tiles. */
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/400-italic.css';
+@import '@fontsource/noto-sans/700.css';
+
 @import url(./app/theme/fonts.scss);
 
 /**

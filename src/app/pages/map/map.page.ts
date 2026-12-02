@@ -7,13 +7,10 @@ import {BehaviorSubject, Observable} from 'rxjs';
 import {map, take} from 'rxjs/operators';
 
 import {
-  confGeohubId,
-  confOPTIONS,
   confShowDrawTrack,
   confShowEditingInline,
 } from '@wm-core/store/conf/conf.selector';
 
-import {OPTIONS} from '@wm-types/config';
 import {WmFeature} from 'src/app/shared/wm-types/src';
 import {currentUgcPoiProperties, currentUgcTrack} from '@wm-core/store/features/ugc/ugc.selector';
 import {currentCustomTrack as currentCustomTrackAction} from '@wm-core/store/features/ugc/ugc.actions';
@@ -39,13 +36,11 @@ export class MapPage {
   @ViewChild(WmHomeComponent) homeCmp: WmHomeComponent;
 
   caretOutLine$: Observable<'caret-back-outline' | 'caret-forward-outline'>;
-  confOPTIONS$: Observable<OPTIONS> = this._store.select(confOPTIONS);
   currentEcPoiId$ = this._store.select(currentEcPoiId);
   currentTrack$ = this._store.select(track);
   currentUgcPoiProperties$ = this._store.select(currentUgcPoiProperties);
   ecTrack$: Observable<WmFeature<LineString> | null> = this._store.select(currentEcTrack);
   enableEditingInline$: Observable<boolean> = this._store.select(confShowEditingInline);
-  geohubId$ = this._store.select(confGeohubId);
 
   mapPadding$: BehaviorSubject<number[]> = new BehaviorSubject<number[]>(initPadding);
   poi$ = this._store.select(poi);

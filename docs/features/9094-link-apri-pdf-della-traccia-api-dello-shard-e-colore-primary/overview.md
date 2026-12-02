@@ -80,8 +80,9 @@ grigia.
 - **wm-core**: `utils/track-pdf-url.ts` e `track-pdf-url.spec.ts` (nuovi),
   `feature-useful-urls/feature-useful-urls.component.ts` e `.html`,
   `track-properties/track-properties.component.html`, `services/environment.service.ts`,
-  `docs/features/9094-…/overview.md`.
-- **wm-types**: `src/config.ts`, `docs/features/9094-…/overview.md`.
+  `CLAUDE.md`, `docs/features/9094-…/overview.md`.
+- **wm-types**: `src/config.ts`, `CLAUDE.md`, `.claude/rules/tipi-condivisi.md`,
+  `docs/knowledge/opzioni-config-json.md`, `docs/features/9094-…/overview.md`.
 - **wm-webapp**: `src/app/pages/map/map.page.html`, `map.page.ts`, puntatori di `wm-core` e
   `wm-types`, `docs/features/9094-…/`.
 - **webmapp-app**: `core/src/app/pages/map/map.page.html`, puntatori di `wm-core` e `wm-types`,

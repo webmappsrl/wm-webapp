@@ -1,5 +1,5 @@
 > Ticket: oc:9085
-> Stato: approvata il 2026-12-01
+> Stato: chiusa il 2026-12-02 · approvata il 2026-12-01
 
 # Mappa di sfondo vettoriale (wm-tiles) selezionabile nelle app — webapp
 
@@ -9,7 +9,7 @@ Questa è la parte di `wm-webapp`. La mappa vettoriale vive in `map-core`, il ba
 ## Cosa cambia
 
 La webapp monta la versione di `map-core` che disegna la mappa vettoriale di `wm-tiles`: un'App che
-nel backend ha scelto «Webmapp vettoriale» la vede nella webapp e la commuta con le altre mappe.
+nel backend ha scelto la mappa vettoriale («Vector tile») la vede nella webapp e la commuta con le altre mappe.
 
 ## Perché
 
@@ -25,17 +25,16 @@ ovviamente».
 
 ## Requisiti
 
-- <a id="r1"></a>**R1** — Su un'App con «Webmapp vettoriale» fra le mappe, la webapp mostra la mappa vettoriale e la commuta con le raster, come descritto nei requisiti di `map-core`.
+- <a id="r1"></a>**R1** — Su un'App con la mappa vettoriale («Vector tile») fra le mappe, la webapp mostra la mappa vettoriale e la commuta con le raster, come descritto nei requisiti di `map-core`.
+  - Verifica: a mano — Claude con il dev, 2026-12-02: webapp locale sull'App 1 di MapHub locale, «Vector tile» disegnata all'avvio e commutata con «Webmapp» nei due sensi (dettaglio nelle Verifica dei primi due requisiti di `map-core`)
 - <a id="r2"></a>**R2** — La build della webapp (`npm run build`) passa con `ol-mapbox-style` fra le dipendenze, e le App senza la mappa vettoriale non cambiano.
+  - Verifica: a mano — Claude, 2026-12-02: `ng build` passa; MapLibre è un chunk caricato solo con la vettoriale, worker e glifi sono nell'output. Un'App senza la vettoriale non arriva mai a `loadMapLibreBackground` (`buildTileLayers` crea solo raster)
 - <a id="r3"></a>**R3** — La webapp distribuisce i font della mappa vettoriale fra i propri asset, e aprendola non parte nessuna richiesta verso CDN di font.
+  - Verifica: a mano — Claude con il dev, 2026-12-02: webapp locale con la vettoriale, nessuna richiesta a `jsdelivr` né a Fontsource; i glifi vengono dagli asset di `map-core` (`map-core/assets/glyphs/` nella build)
 
 ## Rischi
 
-- **Dipende da oc:9073.** Il lavoro parte dallo stack di oc:9073 (Angular 22, `ol` 10.11.0); finché
-  quel ticket non è in `develop`, il branch di questo ticket ne dipende.
-- **Versione di `ol-mapbox-style` in due prodotti.** La versione vale quella del `package.json` del
-  prodotto, non di `map-core`. Mitigazione: versione esatta, senza `^`, uguale in `wm-webapp` e
-  `webmapp-app`.
+Superati: oc:9073 è in `develop`, e le versioni delle librerie della mappa sono esatte e uguali in `wm-webapp` e `webmapp-app`.
 
 ## Out of scope
 
@@ -43,8 +42,8 @@ ovviamente».
 
 ## Moduli toccati
 
-Previsti:
-
-- `package.json`, `package-lock.json` — `ol-mapbox-style`
-- i font della mappa fra gli asset (`angular.json` se serve)
+- `package.json`, `package-lock.json` — `ol-mapbox-style`, `@fontsource/noto-sans`, `maplibre-gl`, `@geoblocks/ol-maplibre-layer`
+- `angular.json` — worker di MapLibre fra gli asset
+- `src/global.scss` — Noto Sans locale
+- `src/main.ts` — change detection coalescente
 - puntatori dei submodule `map-core` e `wm-core`

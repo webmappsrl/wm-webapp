@@ -1,5 +1,5 @@
 > Ticket: oc:9085
-> Stato: approvato il 2026-12-01
+> Stato: seguito senza divergenze, con lavoro aggiunto in notes.md («Decisioni») · approvato il 2026-12-01
 
 # Mappa di sfondo vettoriale — piano della webapp
 

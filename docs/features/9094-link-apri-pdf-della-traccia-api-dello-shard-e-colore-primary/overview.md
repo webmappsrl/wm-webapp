@@ -1,5 +1,5 @@
 > Ticket: oc:9094
-> Stato: approvata il 2026-12-02
+> Stato: chiusa il 2026-12-02 · approvata il 2026-12-02
 
 # Link «Apri PDF» della traccia: API dello shard e colore primary
 
@@ -39,20 +39,26 @@ grigia.
 
 - <a id="r1"></a>**R1** — Sugli shard `geohub` e `geohubdev` il link «Apri PDF» apre lo stesso URL
   di oggi: `https://geohub.webmapp.it/track/pdf/<id>/?app_id=<geohubId>`.
+  - Verifica: [track-pdf-url.spec.ts](../../../src/app/shared/wm-core/projects/wm-core/src/utils/track-pdf-url.spec.ts) › `shard vecchio → URL Geohub di oggi`
 - <a id="r2"></a>**R2** — Su ogni altro shard il link apre `<origin dello shard>/print/ec-track/<id>?lang=<lingua>`,
   dove la lingua è quella in cui l'utente vede l'app (la corrente, altrimenti quella di
   fallback), senza doppie barre qualunque sia la forma dell'`origin`.
+  - Verifica: [track-pdf-url.spec.ts](../../../src/app/shared/wm-core/projects/wm-core/src/utils/track-pdf-url.spec.ts) › `origin con barra finale → niente doppia barra`
 - <a id="r3"></a>**R3** — Il link compare quando `OPTIONS.ec_pdf_enabled` è vero; se il config non
   ha `ec_pdf_enabled` (Geohub) vale `OPTIONS.print_track_enable`.
+  - Verifica: [track-pdf-url.spec.ts](../../../src/app/shared/wm-core/projects/wm-core/src/utils/track-pdf-url.spec.ts) › `ec_pdf_enabled assente → vale print_track_enable`
 - <a id="r4"></a>**R4** — [UX] Nella webapp l'icona del link è nel colore primary e l'etichetta usa
   il font degli altri link di «Link utili».
+  - Verifica: [feature-useful-urls.component.html](../../../src/app/shared/wm-core/projects/wm-core/src/feature-useful-urls/feature-useful-urls.component.html) › `wm-feature-useful-urls-item-label`
 - <a id="r5"></a>**R5** — [R1](#r1), [R2](#r2) e [R3](#r3) valgono identici nella webapp e nell'app.
+  - Verifica: a mano — agente, 2026-12-02: `ng build` di webapp e app con lo stesso wm-core (`3258952`), e nessun template dei due prodotti compone più l'URL
 - <a id="r6"></a>**R6** — L'URL del PDF si costruisce in un punto solo, in wm-core, usato da tutti e
   due i prodotti: nessun template lo compone più a mano.
+  - Verifica: [track-pdf-url.ts](../../../src/app/shared/wm-core/projects/wm-core/src/utils/track-pdf-url.ts) › `buildTrackPdfUrl`
 
 ## Rischi
 
-- **Shard senza la rotta di stampa** (wm-package senza oc:8982: oggi carg, osm2cai2, ersaf): il
+- **Shard senza la rotta di stampa** (wm-package senza oc:8982: al 2026-12-02 carg, osm2cai2, ersaf): il
   loro config emette già `print_track_enable`, quindi con [R3](#r3) un'App con quel flag acceso
   mostra un link che risponde 404. Rischio accettato dal dev: si risolve aggiornando wm-package
   sullo shard.
@@ -60,24 +66,26 @@ grigia.
   finché l'utente non sceglie una lingua; per questo [R2](#r2) ripiega su quella.
 - **Lingua non disponibile per l'App**: se la lingua corrente dell'app non è fra quelle dell'App,
   il backend usa la lingua di default; nessun errore.
-- **Shard con la stampa non configurata** (niente TeX Live o coda `print`): il link compare solo
-  con `ec_pdf_enabled` acceso, che oggi si accende solo da Nova e solo il superAdmin.
+- **Shard con la stampa non configurata** (niente TeX Live o coda `print`): `ec_pdf_enabled` si
+  accende solo da Nova e solo il superAdmin, che deve sapere che lo shard ha la stampa; il caso
+  di `print_track_enable` senza la rotta è il rischio sopra.
 
 ## Out of scope
 
-- La stampa dei POI (`/print/ec-poi/<id>`): oggi nessun frontend ha quel link.
+- La stampa dei POI (`/print/ec-poi/<id>`): nessun frontend ha quel link.
 - Lo ZIP e la mappa d'insieme di più tracce (`/print/zip`, `/print/overview-map`).
 
 ## Moduli toccati
 
-- **wm-core**: `feature-useful-urls/` (il link «Apri PDF» per le tracce EC, accanto a GPX, KML e
-  GEOJSON), `track-properties/` (lo accende solo per le tracce EC, non per le UGC),
-  `services/environment.service.ts` (shard vecchio o nuovo), una funzione pura che costruisce l'URL.
-- **wm-types**: `src/config.ts` (`ec_pdf_enabled` in `OPTIONS`).
-- **wm-webapp**: `src/app/pages/map/map.page.html`, `map.page.ts` (il link proiettato si toglie);
-  puntatori dei submodule.
-- **webmapp-app**: `core/src/app/pages/map/map.page.html`, `map.page.ts` (idem); puntatori dei
-  submodule.
+- **wm-core**: `utils/track-pdf-url.ts` e `track-pdf-url.spec.ts` (nuovi),
+  `feature-useful-urls/feature-useful-urls.component.ts` e `.html`,
+  `track-properties/track-properties.component.html`, `services/environment.service.ts`,
+  `docs/features/9094-…/overview.md`.
+- **wm-types**: `src/config.ts`, `docs/features/9094-…/overview.md`.
+- **wm-webapp**: `src/app/pages/map/map.page.html`, `map.page.ts`, puntatori di `wm-core` e
+  `wm-types`, `docs/features/9094-…/`.
+- **webmapp-app**: `core/src/app/pages/map/map.page.html`, puntatori di `wm-core` e `wm-types`,
+  `docs/features/9094-…/overview.md`.
 
 Il link resta dentro il blocco che `wm-track-properties` mostra solo con
-`OPTIONS.download_track_enable`, come oggi: un'App con il download spento non lo vede.
+`OPTIONS.download_track_enable`, come prima: un'App con il download spento non lo vede.

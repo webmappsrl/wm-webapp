@@ -1,4 +1,5 @@
 > Ticket: oc:9094
+> Stato: seguito senza divergenze
 
 # Link «Apri PDF» della traccia — piano di implementazione
 

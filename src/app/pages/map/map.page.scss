@@ -5,6 +5,10 @@ webmapp-map-page {
   // vive qui, accanto a quello della home, perché è il confronto fra i due a dare senso alle fasce.
   --wm-poi-popup-width: 400px;
 
+  // La larghezza del pannello della home è `--wm-home-panel-width`, 400px se nessuno la imposta. Non
+  // è dichiarata qui di proposito: questo foglio viene iniettato a runtime e a parità di specificità
+  // potrebbe vincere sul tema dell'istanza, che è il posto da cui la si cambia (oc:9245).
+
   // Il dettaglio comincia sotto i controlli in alto a destra della mappa — profilo, lingua,
   // filtri, disegno — così quelli restano al loro posto invece di spostarsi all'apertura del
   // popup. I controlli stanno a `top: 16px` e sono alti 40px su una riga sola (map-core li
@@ -125,7 +129,22 @@ webmapp-map-page {
 
     &.details-container-visible,
     wm-track-properties {
-      width: 400px;
+      width: var(--wm-home-panel-width, 400px);
+    }
+  }
+
+  // Con la home aperta la mappa occupa solo lo spazio alla sua destra, invece di passarle sotto. Il
+  // canvas si adegua da sé: OpenLayers osserva il contenitore con un ResizeObserver. Sotto i 768px
+  // non c'è posto per affiancarle e la home resta sopra la mappa (oc:9245).
+  wm-geobox-map {
+    transition:
+      margin-left 500ms,
+      width 500ms;
+  }
+  @media (min-width: 768px) {
+    .details-container.details-container-visible ~ wm-geobox-map {
+      margin-left: var(--wm-home-panel-width, 400px);
+      width: calc(100% - var(--wm-home-panel-width, 400px));
     }
   }
 
@@ -145,7 +164,7 @@ webmapp-map-page {
     width: 22px;
     height: 56px;
     &.webmapp-menubtn-opened {
-      left: 400px;
+      left: var(--wm-home-panel-width, 400px);
     }
   }
 

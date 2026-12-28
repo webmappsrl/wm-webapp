@@ -9,9 +9,12 @@ La pagina si legge in tre fasce affiancate:
 
 | Fascia | Elemento | Larghezza |
 |---|---|---|
-| sinistra | `.details-container`, il pannello della home | 400px quando aperto, 0 quando chiuso |
+| sinistra | `.details-container`, il pannello della home | `--wm-home-panel-width` quando aperto (400px se il tema non la imposta), 0 quando chiuso |
 | centro | `wm-geobox-map` | lo spazio che resta |
 | destra | `webmapp-poi-popup`, il dettaglio del POI | `--wm-poi-popup-width`, staccato dal bordo di `--wm-poi-popup-right` |
+
+Con la home aperta `wm-geobox-map` comincia dove finisce la home, quindi nessuna parte della mappa
+resta coperta. Sotto i 768px non c'è posto per affiancarle e la home le sta sopra (oc:9245).
 
 Le tre misure del dettaglio vivono in `map.page.scss`, sul tag della pagina, e il popup le legge:
 
@@ -36,6 +39,14 @@ sotto al dettaglio: si disegnavano **sopra** il contenuto del pannello, che è p
 colonna loro.
 
 ## Perché così
+
+- **La mappa si restringe, invece di passare sotto la home** (oc:9245): basta il CSS, perché
+  OpenLayers osserva il contenitore con un ResizeObserver. `leftPadding` nello store non sarebbe
+  bastato: sposta il centro dei contenuti, ma la parte coperta resta coperta.
+
+- **La larghezza della home la imposta il tema, con `--wm-home-panel-width`** (oc:9245): Sardegna
+  Sentieri e Forestas usano 521px. `map.page.scss` la legge con il fallback e non la dichiara, perché
+  il suo foglio è iniettato a runtime e potrebbe vincere sul tema.
 
 - **Il dettaglio è largo quanto la home, non una percentuale** (oc:8406): lo chiedeva lo scrum del
   04/09/2026 — «lo farei largo quanto la home, in maniera che ti si creano tre fasce». Prima era
@@ -77,3 +88,8 @@ niente sopra i 412px** — 320 + 76 + 16 — e sotto stringe il pannello lascian
 margine, gli stessi che ha dagli altri lati (oc:8406, trovato in review).
 
 Prima di oc:8406 il popup era `width: 20%` e il caso non si poneva: a 360px faceva 72px.
+
+## Come ci siamo arrivati
+
+- **La home sopra una mappa larga il 100%** (oc:9245, superata): la parte sotto il pannello si vedeva
+  solo chiudendolo.

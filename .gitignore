@@ -30,6 +30,7 @@ npm-debug.log*
 /plugins
 /www
 /www-camminiditalia
+/www-forestas
 /web-component
 cypress/videos
 cypress/screenshots

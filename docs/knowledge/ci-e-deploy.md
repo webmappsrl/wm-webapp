@@ -18,7 +18,9 @@ messaggio di commit.
 
 **`deploy_prod.yml`** parte sul push a `main` ed è **gatato sui test**: senza il verde di tutti e
 quattro i job non deploya. Ha anche un `workflow_dispatch` per gli hotfix che devono bypassare il
-gate, e un input `target` per scegliere quale deploy lanciare.
+gate, e un input `target` per scegliere quale deploy lanciare (`all`, `default`, `camminiditalia`,
+`forestas`). Sul push il target si legge da `--target` nel messaggio di commit: un nome non
+riconosciuto vale `all` e pubblica tutti (oc:9244).
 
 **C'è un secondo gate, e non è sui test: è sui CSS dei clienti** (oc:8613). I nove temi per istanza
 vivono in `wm-core` e i due prodotti li pubblicano con una voce di `assets`; siccome nessuna build
@@ -29,10 +31,10 @@ lo impedisce confrontando i temi trovati con l'elenco atteso, e in questo repo �
 | Dove | Cosa |
 |---|---|
 | `package.json` | `prebuild`, quindi ogni `npm run build`; più `deploy-cai`, `deploy-webcomponent` e i quattro script `surge-*`, che chiamano `ionic build` e scavalcherebbero il `prebuild` |
-| `scripts/deploy-default.js`, `scripts/deploy-camminiditalia.js` | prima di buildare |
+| `scripts/deploy-default.js`, `scripts/deploy-camminiditalia.js`, `scripts/deploy-forestas.js` | prima di buildare |
 | `.github/workflows/preview.yml` | un passo dedicato, che prima verifica l'esistenza dello script e spiega il pin se manca |
 
-Tutti e nove invocano **`npm run check-themes`**, non il percorso dello script: quello è scritto una
+Tutti e undici invocano **`npm run check-themes`**, non il percorso dello script: quello è scritto una
 volta sola, nel `package.json`. Prima era ripetuto in ogni punto, e quando è cambiato — con
 oc:8613, che ha spostato lo script in `wm-core` — sono stati aggiornati a mano uno per uno. Chi ne
 avesse dimenticato uno non se ne sarebbe accorto: quel percorso di build avrebbe semplicemente
@@ -44,7 +46,7 @@ pin indietro.
 `ng build` e `ionic build` lanciati a mano, ed è coerente: non pubblicano niente.
 
 **I deploy non cancellano sul server.** `deploy-default.js` usa `scp -r ./www/*` e
-`deploy-camminiditalia.js` un `rsync` senza `--delete`: entrambi copiano sopra e non tolgono mai
+`deploy-camminiditalia.js` e `deploy-forestas.js` un `rsync` senza `--delete`: tutti copiano sopra e non tolgono mai
 niente. Vale anche per la mobile. La conseguenza pratica riguarda i temi per istanza: **cancellare
 il CSS di un cliente dal repo non lo toglie dalla produzione**, il file resta sul server e continua
 a essere servito. Disattivare un tema è due operazioni — il repo e il server — e il README dei temi

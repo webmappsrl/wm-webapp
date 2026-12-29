@@ -1,4 +1,4 @@
-# La variante `camminiditalia` di questa webapp
+# Le varianti per cliente di questa webapp: `camminiditalia` e `forestas`
 
 > Il meccanismo dei file gemelli e il criterio per estrarre una classe base sono dominio della
 > libreria: `src/app/shared/wm-core/docs/knowledge/varianti-per-shard.md`. Qui c'è come lo usa
@@ -8,21 +8,33 @@
 
 `angular.json` ha una configuration `camminiditalia`, dichiarata **sia** sotto
 `architect.build.configurations` **sia** sotto `architect.serve.configurations`. I suoi
-`fileReplacements` coprono due soli componenti del submodule `wm-core`,
-`home-layer.component.ts` e `search-bar.component.ts`, di cui esistono già le varianti
-`.camminiditalia.ts`.
+`fileReplacements` sostituiscono componenti del submodule `wm-core` con le varianti
+`.camminiditalia.ts`; quali, lo dice `angular.json`.
 
 `npm start` passa da `scripts/serve.js`, che legge `shardName` da `environment.ts` e lancia
 `ng serve --configuration=<shardName>` se esiste una configuration di serve con quel nome — match
 esatto, poi per prefisso per le varianti `dev`. Dato che `environment.ts` dichiara già
 `shardName: 'camminiditalia'`, `npm start` builda con i componenti custom senza flag manuali.
 
-Il deploy è tre script: `deploy-default.js` (generico, `scp -r` di tutto `www/`),
+Il deploy è uno script per bundle: `deploy-default.js` (generico, `scp -r` di tutto `www/`),
 `deploy-camminiditalia.js` (`fileReplacements`, `rsync` più creazione della cartella remota via
-`ssh mkdir -p`) e `deploy.js` che li orchestra. `deploy-camminiditalia.js` ha due modi: senza
+`ssh mkdir -p`), il suo gemello `deploy-forestas.js` e `deploy.js` che li orchestra. `deploy-camminiditalia.js` ha due modi: senza
 argomenti esclude ogni cartella `assets`, ed è quello di `npm run deploy` e della CI; con `--full`
 (`npm run deploy-camminiditalia-full`) pubblica tutta la build e si lancia a mano. Il perché è
 sotto.
+
+**`forestas` segue lo stesso schema** (oc:9244): una configuration in `build` e in `serve`, con un solo
+`fileReplacements` (`track-properties.component.ts`), scelta da `npm start` anche per `forestasdev` e
+`forestasuat`. Va in `/var/www/html/forestas.webmapp.it/`, con `npm run deploy-forestas` o
+`deploy-forestas-full`, e la leggono `map.sardegnasentieri.it`, `map.forestas.maphub.it`,
+`*.forestasdev.webmapp.it` e `*.forestasuat.webmapp.it`. Quei domini non leggono più la cartella
+comune: `deploy-default` da solo non li aggiorna. Da telefono `map.sardegnasentieri.it` riceve invece
+il bundle web dell'app, documentato in `webmapp-app`.
+
+**Un vhost spostato su una cartella dedicata tiene `Alias /.well-known/` verso
+`app.geohub.webmapp.it`** (oc:9244): lì certbot scrive i file di verifica per il rinnovo, e lì stanno
+`apple-app-site-association` e `assetlinks.json`, che nessun deploy copia. Prima di spostarlo serve un
+deploy completo: quello automatico crea la cartella, ma senza `assets`.
 
 ## Perché così
 
@@ -45,9 +57,9 @@ due controlli l'altro, perché niente lo segnalerà.
 
 ## Debito noto
 
-- **Nessuna copertura CI o E2E sulla configuration `camminiditalia`** (oc:8512): un refactor in
-  `wm-core` che rinomini o sposti i file `.camminiditalia.ts` la rompe in silenzio, senza che
-  nessuna pipeline se ne accorga. Rischio accettato esplicitamente.
+- **Nessun test e nessun controllo sulle PR costruisce `camminiditalia` e `forestas`** (oc:8512,
+  oc:9244): se in `wm-core` si rinominano o spostano i file `.camminiditalia.ts` o `.forestas.ts`, lo
+  si scopre solo al deploy su `main`. Rischio accettato esplicitamente.
 - **Fuori scope e a carico del developer** (oc:8512): il redirect server-side di
   `1.camminiditalia.webmapp.it` verso la cartella nuova e la verifica visiva della resa dei
   componenti. Anche il tema di camminiditalia era fuori scope, perché allora `src/theme/camminiditalia/`

@@ -1,5 +1,5 @@
 > Ticket: oc:9244 (comprende la parte sullo scorrimento di oc:9254)
-> Stato: approvato il 2026-12-29
+> Stato: seguito, con 1 divergenza annotata in notes.md
 
 # Webapp Forestas: build e deploy dedicati — piano
 
@@ -54,6 +54,7 @@ Requisiti: [R4](overview.md#r4), [R5](overview.md#r5), più quelli visibili dell
 - [ ] Screenshot del dettaglio al dev, accanto a quello del sito.
 
 ### Task 4: server, con il dev
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-4-well-known-resta-nella-cartella-comune)
 Requisiti: [R4](overview.md#r4), [R6](overview.md#r6)
 
 Dopo l'approvazione del codice e il primo commit. Il dev apre la connessione SSH.

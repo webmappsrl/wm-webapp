@@ -129,6 +129,14 @@
                   "with": "src/app/shared/wm-core/projects/wm-core/src/ugc-track-properties/ugc-track-properties.component.camminiditalia.ts"
                 }
               ]
+            },
+            "forestas": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/shared/wm-core/projects/wm-core/src/track-properties/track-properties.component.ts",
+                  "with": "src/app/shared/wm-core/projects/wm-core/src/track-properties/track-properties.component.forestas.ts"
+                }
+              ]
             }
           }
         },
@@ -146,6 +154,9 @@
             },
             "camminiditalia": {
               "buildTarget": "app:build:camminiditalia"
+            },
+            "forestas": {
+              "buildTarget": "app:build:forestas"
             }
           }
         },
